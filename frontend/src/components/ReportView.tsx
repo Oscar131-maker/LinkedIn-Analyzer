@@ -233,7 +233,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Reacciones medias por mes
-            <InfoTip text="Cómo leerla — eje horizontal (X): los meses en formato año-mes; eje vertical (Y): la cantidad. La línea azul continua es la media de reacciones por post de ese mes y la línea celeste discontinua es cuántos posts publicaste. Sirve para ver tendencias: si la línea azul sube mejoras, si baja empeoras, y la discontinua te dice si publicas más o menos." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): los meses, en formato año-mes.', 'Eje vertical (Y): la cantidad.', 'Línea azul continua: media de reacciones por post de ese mes. Línea celeste discontinua: cuántos posts publicaste.', 'Si la azul sube, mejoras; si baja, empeoras. La discontinua te dice si publicas más o menos.']} />
           </h4>
           {byMonth.length === 0 ? <p className="py-8 text-center text-xs text-gray-600">sin datos</p> : (
             <ResponsiveContainer width="100%" height={170}>
@@ -252,7 +252,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Distribución de reacciones
-            <InfoTip text="Cómo leerla — eje horizontal (X): rangos de reacciones (p. ej. posts con entre 175 y 372 reacciones); eje vertical (Y): cuántos posts caen en cada rango. Cada barra agrupa posts con reacciones parecidas y la curva celeste es la forma de campana 'normal' ideal: si tus barras se amontonan a la izquierda con una cola larga hacia la derecha, unos pocos posts concentran casi todo el rendimiento." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): rangos de reacciones (p. ej. posts con entre 175 y 372).', 'Eje vertical (Y): cuántos posts caen en cada rango.', 'Cada barra agrupa posts con reacciones parecidas. La curva celeste es la campana «normal» ideal.', 'Si tus barras se amontonan a la izquierda con cola larga a la derecha, unos pocos posts concentran casi todo el rendimiento.']} />
           </h4>
           {likesHist.length === 0 ? <p className="py-8 text-center text-xs text-gray-600">sin datos</p> : (
             <ResponsiveContainer width="100%" height={170}>
@@ -273,7 +273,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Reacciones medias por formato
-            <InfoTip text="Cómo leerla — eje horizontal (X): el formato del post (imagen, texto, video…); eje vertical (Y): la media de reacciones de los posts de ese formato. La barra más alta es el formato que mejor rinde. Ojo: no demuestra que el formato cause el resultado — quizá tus mejores temas salen en video." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): el formato del post (imagen, texto, video…).', 'Eje vertical (Y): la media de reacciones de los posts de ese formato.', 'La barra más alta es el formato que mejor rinde.', 'Ojo: no demuestra que el formato cause el resultado — quizá tus mejores temas salen en video.']} />
           </h4>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={byType} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
@@ -289,7 +289,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Videos — reacciones por duración
-            <InfoTip text="Cómo leerla — eje horizontal (X): tramos de duración del video (menos de 30s, 30–60s, más de 60s…); eje vertical (Y): la media de reacciones de los videos de ese tramo. La barra más alta indica la longitud que mejor funciona en tu cuenta." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): tramos de duración del video (menos de 30s, 30–60s, más de 60s…).', 'Eje vertical (Y): la media de reacciones de los videos de ese tramo.', 'La barra más alta indica la longitud que mejor funciona en tu cuenta.']} />
           </h4>
           {byDur.length === 0 ? <p className="py-10 text-center text-xs text-gray-600">sin videos</p> : (
             <ResponsiveContainer width="100%" height={160}>
@@ -307,7 +307,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Docs/carruseles — por nº de páginas
-            <InfoTip text="Cómo leerla — eje horizontal (X): tramos según el número de páginas del documento o carrusel; eje vertical (Y): la media de reacciones de los posts de ese tramo. Compara si tus documentos con más o menos páginas rinden mejor." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): tramos según el número de páginas del documento o carrusel.', 'Eje vertical (Y): la media de reacciones de los posts de ese tramo.', 'Compara si tus documentos con más o menos páginas rinden mejor.']} />
           </h4>
           {byPages.length === 0 ? <p className="py-10 text-center text-xs text-gray-600">sin documentos</p> : (
             <ResponsiveContainer width="100%" height={160}>
@@ -327,7 +327,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Reacciones medias por autor
-            <InfoTip text="Cómo leerla — es horizontal: el eje vertical (izquierda) lista los autores y el eje horizontal (abajo) muestra la media de reacciones de sus posts. Barras más largas = autores cuyo contenido rinde más. Útil para detectar qué referentes de verdad funcionan y merece la pena seguir de cerca." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Es horizontal: a la izquierda se listan los autores y el eje inferior muestra la media de reacciones de sus posts.', 'Barras más largas = autores cuyo contenido rinde más.', 'Útil para detectar qué referentes de verdad funcionan y merece la pena seguir de cerca.']} />
           </h4>
           <p className="mb-2 text-[10px] text-gray-600">posts de varias cuentas — la cifra en el tooltip es el nº de posts de cada autor</p>
           <ResponsiveContainer width="100%" height={Math.max(120, byAuthor.length * 30)}>
@@ -346,7 +346,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Mejor franja de publicación
-            <InfoTip text="Cómo leerla — eje horizontal (X): la hora del día en que publicaste; eje vertical (Y): el engagement medio (reacciones + comentarios por post) de lo publicado a esa hora. La barra más alta es tu mejor franja. Ten en cuenta que refleja cuándo publicas normalmente — prueba la franja sugerida antes de sacar conclusiones." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): la hora del día en que publicaste.', 'Eje vertical (Y): el engagement medio (reacciones + comentarios por post) de lo publicado a esa hora.', 'La barra más alta es tu mejor franja.', 'Refleja cuándo publicas normalmente — prueba la franja sugerida antes de sacar conclusiones.']} />
           </h4>
           <p className="mb-2 text-[10px] text-gray-500">
             {bestWindow
@@ -370,7 +370,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Engagement (comentarios/reacciones)
-            <InfoTip text="Cómo leerla — eje horizontal (X): rangos del porcentaje de comentarios sobre reacciones; eje vertical (Y): cuántos posts caen en cada rango. Alto = contenido que genera conversación; bajo = la gente reacciona pero no opina. Si la mayoría de barras están a la izquierda tus posts provocan pocos comentarios en proporción." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Eje horizontal (X): rangos del porcentaje de comentarios sobre reacciones.', 'Eje vertical (Y): cuántos posts caen en cada rango.', 'Alto = contenido que genera conversación; bajo = la gente reacciona pero no opina.', 'Si la mayoría de barras están a la izquierda, tus posts provocan pocos comentarios en proporción.']} />
           </h4>
           <p className="mb-2 text-[10px] text-gray-500">
             media {meanEng.toFixed(2)}% · distribución del % de engagement por post
@@ -395,7 +395,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Reacciones por tipo
-            <InfoTip text="Cómo leerla — es horizontal: el eje vertical (izquierda) lista cada tipo de reacción de LinkedIn ('Me gusta', 'Me encanta', 'Apoyo'…) y el eje horizontal (abajo) muestra el total acumulado de ese tipo en todos tus posts. Te dice si tu contenido provoca reacciones intensas o solo 'Me gusta' genéricos." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Es horizontal: a la izquierda se lista cada tipo de reacción de LinkedIn («Me gusta», «Me encanta», «Apoyo»…).', 'El eje inferior muestra el total acumulado de ese tipo en todos tus posts.', 'Te dice si tu contenido provoca reacciones intensas o solo «Me gusta» genéricos.']} />
           </h4>
           <p className="mb-2 text-[10px] text-gray-600">total acumulado de cada tipo de reacción</p>
           <ResponsiveContainer width="100%" height={Math.max(110, mix.length * 30)}>
@@ -414,7 +414,7 @@ export default function ReportView({
         <section className={chartBox}>
           <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
             Categorías (lift vs media global {fmtShort(cat.globalAvgLikes)})
-            <InfoTip text="Cómo leerla — es horizontal: el eje vertical (izquierda) lista tus categorías y el eje horizontal (abajo) muestra el lift en porcentaje. Lift = cuánto rinde una categoría por encima o debajo de tu media global: +30% significa que los posts de esa categoría reciben un 30% más de reacciones que tu promedio; valores negativos rinden peor." />
+            <InfoTip text={['Cómo leer esta gráfica', 'Es horizontal: a la izquierda se listan tus categorías y el eje inferior muestra el lift en porcentaje.', 'Lift = cuánto rinde una categoría por encima o debajo de tu media global.', '+30% = un 30% más de reacciones que tu promedio; valores negativos rinden peor.']} />
           </h4>
           <p className="mb-2 text-[10px] text-gray-600">{cat.uncategorized} posts sin categoría</p>
           <ResponsiveContainer width="100%" height={Math.max(120, cat.rows.length * 34)}>
@@ -432,16 +432,16 @@ export default function ReportView({
       <section className="grid gap-4 lg:grid-cols-3">
         {[
           { title: 'Longitud de texto vs reacciones', data: textVsReacts, r: rLen, xKey: 'len', xName: 'caracteres', fill: ACCENT,
-            tip: 'Cómo leerla — cada punto es un post: el eje horizontal (X) es la longitud de su texto en caracteres y el eje vertical (Y) las reacciones que recibió.' },
+            tip: 'Cada punto es un post: el eje horizontal (X) es la longitud de su texto en caracteres y el eje vertical (Y) las reacciones que recibió.' },
           { title: 'Duración de video vs reacciones', data: durVsReacts, r: rDur, xKey: 'len', xName: 'segundos', fill: VIOLET,
-            tip: 'Cómo leerla — cada punto es un video: el eje horizontal (X) es su duración en segundos y el eje vertical (Y) las reacciones que recibió.' },
+            tip: 'Cada punto es un video: el eje horizontal (X) es su duración en segundos y el eje vertical (Y) las reacciones que recibió.' },
           { title: 'Nº de hashtags vs reacciones', data: tagsVsReacts, r: rTags, xKey: 'n', xName: 'hashtags', fill: ROSE,
-            tip: 'Cómo leerla — cada punto es un post: el eje horizontal (X) es cuántos hashtags usa y el eje vertical (Y) las reacciones que recibió.' },
+            tip: 'Cada punto es un post: el eje horizontal (X) es cuántos hashtags usa y el eje vertical (Y) las reacciones que recibió.' },
         ].map((c) => (
           <div key={c.title} className={chartBox}>
             <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
               {c.title}
-              <InfoTip text={`${c.tip} Si los puntos suben hacia la derecha, más X implica más reacciones; si bajan, lo contrario; si están dispersos sin forma, no hay relación. La r lo mide: cerca de +1 o −1 hay patrón claro; cerca de 0 no hay relación — en ese caso esa variable no explica el rendimiento.`} />
+              <InfoTip text={['Cómo leer esta gráfica', c.tip, 'Si los puntos suben hacia la derecha, más X implica más reacciones; si bajan, lo contrario; dispersos sin forma = no hay relación.', 'La r lo mide: cerca de +1 o −1 hay patrón claro; cerca de 0 esa variable no explica el rendimiento.']} />
             </h4>
             <p className="mb-2 text-[10px] text-gray-500">r = {c.r.toFixed(2)} · {corrLabel(c.r)}</p>
             <ResponsiveContainer width="100%" height={140}>
@@ -509,7 +509,7 @@ export default function ReportView({
             <div className={chartBox}>
               <h4 className="mb-1 flex items-center gap-1 text-xs font-semibold text-gray-300">
                 Patrones que rinden más
-                <InfoTip text="Cómo leerla — para cada recurso (preguntas, emojis, hashtags…) hay dos barras horizontales: la azul es la media de reacciones de los posts que sí lo usan y la gris la de los que no; el número a la derecha de cada barra es esa media. Si la azul es claramente más larga, ese recurso se asocia a mejor rendimiento en tu cuenta — más fiable que las reglas genéricas de 'gurús'." />
+                <InfoTip text={['Cómo leer esta gráfica', 'Para cada recurso (preguntas, emojis, hashtags…) hay dos barras horizontales.', 'Barra azul: media de reacciones de los posts que sí lo usan. Barra gris: los que no. El número a la derecha es esa media.', 'Si la azul es claramente más larga, ese recurso se asocia a mejor rendimiento en tu cuenta — más fiable que las reglas genéricas de «gurús».']} />
               </h4>
               <p className="mb-2 text-[9px] text-gray-600">
                 <span className="text-accent2">■</span> con el recurso · <span className="text-gray-600">■</span> sin él

@@ -9,14 +9,17 @@ export default function InfoTip({
   text,
   pos = 'top',
 }: {
-  text: string
+  /** plain string renders as one paragraph; an array renders one line per
+   *  item — the first item acts as a heading for multi-line tips */
+  text: string | string[]
   /** where the bubble opens relative to the icon */
   pos?: 'top' | 'bottom'
 }) {
+  const lines = Array.isArray(text) ? text : [text]
   return (
     <span
       tabIndex={0}
-      aria-label={text}
+      aria-label={lines.join(' ')}
       className="group/tip relative inline-flex cursor-help align-middle outline-none"
     >
       <Info
@@ -30,7 +33,12 @@ export default function InfoTip({
           pos === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
         }`}
       >
-        {text}
+        {lines.map((line, i) => (
+          <span key={i}
+            className={`block${i > 0 ? ' mt-1' : ''}${i === 0 && lines.length > 1 ? ' font-semibold text-gray-100' : ''}`}>
+            {line}
+          </span>
+        ))}
       </span>
     </span>
   )
