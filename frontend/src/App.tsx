@@ -57,6 +57,20 @@ export default function App() {
     loadPosts(username)
   }, [loadPosts])
 
+  // 'Añadir nueva cuenta' — deselect everything so the main panel is just
+  // the ScrapeForm, and remount it clean
+  const selectNew = useCallback(() => {
+    setSelected(null)
+    setPosts([])
+    setShowReport(false)
+    setShowNotes(false)
+    setShowLogs(false)
+    setShowSaved(false)
+    setFilters(EMPTY_FILTERS)
+    setCompare(false)
+    setScrapeKey((k) => k + 1)
+  }, [])
+
   const profile = profiles.find((p) => p.username === selected) ?? null
 
   const onScrapeDone = useCallback(async (username: string) => {
@@ -116,6 +130,8 @@ export default function App() {
         onSelectLogs={() => { setShowLogs(true); setShowSaved(false); setShowReport(false) }}
         savedActive={showSaved}
         onSelectSaved={() => { setShowSaved(true); setShowLogs(false); setShowReport(false) }}
+        newActive={!selected && !showLogs && !showSaved}
+        onSelectNew={selectNew}
       />
 
       <main className="flex-1 min-w-0 overflow-y-auto">

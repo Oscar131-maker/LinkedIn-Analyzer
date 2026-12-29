@@ -97,6 +97,7 @@ export default function ScrapeForm({ onDone }: { onDone: (username: string) => v
       <div className="flex gap-2 flex-wrap">
         <input
           value={url}
+          autoFocus
           onChange={(e) => setUrl(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="linkedin.com/in/usuario, /company/página o slug"

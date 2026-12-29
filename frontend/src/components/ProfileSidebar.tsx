@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   BarChart3, Bookmark, Briefcase, CalendarDays, ChevronDown, ChevronUp,
-  ListFilter, ListOrdered, MoreVertical, Search, Trash2, User,
+  ListFilter, ListOrdered, MoreVertical, Search, Trash2, User, UserPlus,
 } from 'lucide-react'
 import type { Profile } from '../types'
 
@@ -25,6 +25,8 @@ export default function ProfileSidebar({
   onSelectLogs,
   savedActive,
   onSelectSaved,
+  newActive,
+  onSelectNew,
 }: {
   profiles: Profile[]
   active: string | null
@@ -34,6 +36,8 @@ export default function ProfileSidebar({
   onSelectLogs?: () => void
   savedActive?: boolean
   onSelectSaved?: () => void
+  newActive?: boolean
+  onSelectNew?: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
   const [search, setSearch] = useState('')
@@ -185,6 +189,27 @@ export default function ProfileSidebar({
             </button>
           )}
         </div>
+      )}
+
+      {/* Add-account entry — visually distinct from the account list */}
+      {onSelectNew && (
+        <button
+          onClick={onSelectNew}
+          aria-pressed={newActive}
+          className={`mx-3 mt-3 flex items-center gap-2.5 rounded-lg border border-dashed p-2 text-left transition ${
+            newActive
+              ? 'border-accent bg-accent/15 text-accent'
+              : 'border-accent/40 text-accent/80 hover:border-accent hover:bg-accent/10 hover:text-accent'
+          }`}
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 ring-1 ring-accent/30">
+            <UserPlus size={14} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold">Añadir nueva cuenta</span>
+            <span className="block text-[10px] opacity-70">Scrapear un perfil de LinkedIn</span>
+          </span>
+        </button>
       )}
 
       {/* Account list */}
