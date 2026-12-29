@@ -28,6 +28,7 @@ export default function SavedView({
   const [filters, setFilters] = useState<FeedFilters>(EMPTY_FILTERS)
   const [compare, setCompare] = useState(false)
   const [showReport, setShowReport] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const taRef = useRef<HTMLTextAreaElement>(null)
 
@@ -66,6 +67,23 @@ export default function SavedView({
     : 0
   const delta = (p: Post) =>
     avgLikes > 0 ? Math.round((((p.likes_count ?? 0) - avgLikes) / avgLikes) * 100) : null
+
+  const remove = async (p: Post) => {
+    if (deletingId) return
+    const first = (p.caption ?? '').trim().split('\n')[0].slice(0, 80)
+    const what = first ? `«${first}»` : 'este post'
+    if (!window.confirm(`¿Eliminar ${what}? Se borrará también su media y notas.`)) return
+    setDeletingId(p.id)
+    try {
+      await api.deletePost(p.id)
+      setPosts((prev) => prev.filter((x) => x.id !== p.id))
+      setStatus('Post eliminado')
+    } catch (e) {
+      setStatus(`Error: ${(e as Error).message}`)
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   const submit = async () => {
     if (busy || !urls.trim()) return
@@ -183,6 +201,8 @@ export default function SavedView({
                 post={p}
                 onOpen={() => onOpenPost(p.id)}
                 delta={compare && countActive(filters) === 0 ? delta(p) : null}
+                onDelete={() => remove(p)}
+                deleting={deletingId === p.id}
               />
             ))}
             {filtered.length === 0 && (

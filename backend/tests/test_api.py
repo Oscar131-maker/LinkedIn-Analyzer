@@ -130,6 +130,13 @@ def test_delete_post_cleans_children(client, seed_post):
     assert db.q("SELECT * FROM clip WHERE post_id=?", (pid,)) == []
 
 
+def test_delete_saved_post_drops_it_from_listing(client, seed_post):
+    pid = seed_post(post_id="urn:li:activity:9009", source="saved")
+    assert pid in [p["id"] for p in client.get("/api/saved-posts").json()]
+    assert client.delete(f"/api/posts/{pid}").json()["ok"]
+    assert pid not in [p["id"] for p in client.get("/api/saved-posts").json()]
+
+
 def test_health(client):
     r = client.get("/api/health")
     assert r.status_code == 200

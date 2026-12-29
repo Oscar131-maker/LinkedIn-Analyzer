@@ -63,4 +63,24 @@ describe('PostCard', () => {
     fireEvent.click(screen.getByRole('button'))
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
+
+  it('renders no delete control without onDelete prop', () => {
+    renderCard()
+    expect(screen.queryByRole('button', { name: /eliminar post/i })).toBeNull()
+  })
+
+  it('fires onDelete but not onOpen when the delete button is clicked', () => {
+    const onOpen = vi.fn()
+    const onDelete = vi.fn()
+    render(<PostCard post={basePost} onOpen={onOpen} onDelete={onDelete} />)
+    fireEvent.click(screen.getByRole('button', { name: /eliminar post/i }))
+    expect(onDelete).toHaveBeenCalledTimes(1)
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it('disables the delete button while a deletion is in flight', () => {
+    render(<PostCard post={basePost} onOpen={vi.fn()} onDelete={vi.fn()} deleting />)
+    const btn = screen.getByRole('button', { name: /eliminar post/i }) as HTMLButtonElement
+    expect(btn.disabled).toBe(true)
+  })
 })

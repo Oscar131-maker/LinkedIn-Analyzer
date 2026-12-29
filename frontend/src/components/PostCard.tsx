@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, FileText, Heart, Images, MessageCircle, Newspaper, Play, Repeat2, Type } from 'lucide-react'
+import { Eye, FileText, Heart, Images, Loader2, MessageCircle, Newspaper, Play, Repeat2, Trash2, Type } from 'lucide-react'
 import type { Post } from '../types'
 
 const fmt = (n: number | null | undefined): string =>
@@ -28,10 +28,15 @@ export default function PostCard({
   post,
   onOpen,
   delta,
+  onDelete,
+  deleting = false,
 }: {
   post: Post
   onOpen: () => void
   delta?: number | null
+  /** when set, a delete button appears on hover/focus (bottom-right) */
+  onDelete?: () => void
+  deleting?: boolean
 }) {
   const thumb = post.media.image ?? post.display_url
   const Icon = TYPE_ICON[post.type] ?? Type
@@ -39,9 +44,12 @@ export default function PostCard({
   const [imgFailed, setImgFailed] = useState(false)
 
   return (
+    // div wrapper: the delete control can't live inside the open <button> —
+    // nested interactive elements are invalid HTML and break click handling
+    <div className="group relative">
     <button
       onClick={onOpen}
-      className="group flex w-full items-center gap-3.5 rounded-xl border border-border bg-panel px-4 py-3 text-left transition hover:border-accent hover:bg-white/[0.02]"
+      className="flex w-full items-center gap-3.5 rounded-xl border border-border bg-panel px-4 py-3 text-left transition hover:border-accent hover:bg-white/[0.02]"
     >
       {/* media slot — fixed size so every row aligns, media or type glyph */}
       <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-raised ring-1 ring-border">
@@ -103,5 +111,20 @@ export default function PostCard({
         </span>
       </span>
     </button>
+    {onDelete && (
+      <button
+        type="button"
+        onClick={onDelete}
+        disabled={deleting}
+        aria-label={`Eliminar post ${post.short_code ?? post.id}`}
+        title="Eliminar post"
+        className="absolute bottom-2 right-2 rounded-md border border-border bg-panel p-1.5 text-gray-500 opacity-0 transition hover:border-red-500/60 hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-60"
+      >
+        {deleting
+          ? <Loader2 size={13} className="animate-spin" aria-hidden />
+          : <Trash2 size={13} aria-hidden />}
+      </button>
+    )}
+    </div>
   )
 }

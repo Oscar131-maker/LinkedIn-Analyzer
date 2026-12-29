@@ -7,6 +7,7 @@ vi.mock('../api', () => ({
   api: {
     savedPosts: vi.fn(),
     savePosts: vi.fn().mockResolvedValue({ job_id: 'job-1' }),
+    deletePost: vi.fn().mockResolvedValue({ ok: true }),
     categories: vi.fn().mockResolvedValue([]),
   },
   pollJob: vi.fn().mockResolvedValue({ status: 'done', detail: '1 posts guardados' }),
@@ -119,6 +120,33 @@ describe('SavedView', () => {
       expect.stringContaining('"scope": "all"'),
       'application/json',
     )
+  })
+
+  it('deletes a saved post after confirmation', async () => {
+    const { api } = await import('../api')
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderView()
+    expect(await screen.findByText('A saved article about agents')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /eliminar post/i }))
+    await waitFor(() => expect(api.deletePost).toHaveBeenCalledWith('urn:li:activity:77'))
+    // the card leaves the list and the status line confirms it
+    expect(screen.queryByText('A saved article about agents')).toBeNull()
+    expect(await screen.findByText('Post eliminado')).toBeTruthy()
+    vi.mocked(window.confirm).mockRestore()
+  })
+
+  it('does nothing when the deletion is canceled', async () => {
+    const { api } = await import('../api')
+    vi.mocked(api.deletePost).mockClear()
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await renderView()
+    expect(await screen.findByText('A saved article about agents')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /eliminar post/i }))
+    expect(api.deletePost).not.toHaveBeenCalled()
+    expect(screen.getByText('A saved article about agents')).toBeTruthy()
+    vi.mocked(window.confirm).mockRestore()
   })
 
   it('disables export when there are no saved posts', async () => {
