@@ -26,7 +26,7 @@ export default function InfoTip({
       />
       <span
         role="tooltip"
-        className={`pointer-events-none absolute left-1/2 z-50 w-56 -translate-x-1/2 rounded-lg border border-border bg-raised px-2.5 py-2 text-left text-[11px] font-normal leading-4 text-gray-300 opacity-0 shadow-lg transition-opacity duration-100 group-hover/tip:opacity-100 group-focus/tip:opacity-100 ${
+        className={`pointer-events-none absolute left-1/2 z-50 w-64 -translate-x-1/2 rounded-lg border border-border bg-raised px-2.5 py-2 text-left text-[11px] font-normal leading-4 text-gray-300 opacity-0 shadow-lg transition-opacity duration-100 group-hover/tip:opacity-100 group-focus/tip:opacity-100 ${
           pos === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
         }`}
       >
