@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Analyzer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1115; color: #e5e7eb; line-height: 1.6;
+      display: flex; justify-content: center; padding: 56px 16px;
+    }
+    main { max-width: 620px; width: 100%; }
+    h1 { font-size: 1.9rem; margin: 0 0 6px; color: #60a5fa; }
+    h2 { font-size: 1.05rem; margin: 26px 0 8px; color: #9ca3af;
+         text-transform: uppercase; letter-spacing: .05em; }
+    p, li { color: #d1d5db; }
+    a { color: #60a5fa; }
+    .links { margin-top: 40px; padding-top: 16px;
+             border-top: 1px solid #262b38; font-size: .9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LinkedIn Analyzer</h1>
+  <p>
+    Herramienta de uso personal para recopilar y analizar contenido público de
+    LinkedIn: posts, artículos, documentos y videos de perfiles y páginas de
+    empresa, junto con sus métricas públicas (reacciones, comentarios, reposts).
+  </p>
+
+  <h2>Qué hace</h2>
+  <ul>
+    <li>Descarga los posts públicos de un perfil o página de LinkedIn mediante
+        un actor de Apify.</li>
+    <li>Guarda imágenes, carruseles, documentos y videos asociados.</li>
+    <li>Ofrece transcripción de audio, OCR sobre documentos y slides,
+        detección de clips, notas, categorías y reportes estadísticos.</li>
+  </ul>
+
+  <h2>Uso de Google Drive (opcional)</h2>
+  <p>
+    En despliegues con disco efímero, la app puede guardar los archivos de
+    media en la carpeta de <strong>Google Drive del propio usuario</strong>
+    usando el scope OAuth <code>drive.file</code>: solo accede a los archivos
+    que ella misma crea, nunca al resto del Drive.
+  </p>
+
+  <h2>Privacidad</h2>
+  <p>
+    Consulta la <a href="/privacy">política de privacidad</a>.
+  </p>
+
+  {{CONTACT}}
+  <p class="links"><a href="/">Ir a la aplicación →</a></p>
+</main>
+</body>
+</html>
