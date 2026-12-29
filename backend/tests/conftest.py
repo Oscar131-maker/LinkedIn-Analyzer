@@ -16,6 +16,16 @@ os.environ["DATA_DIR"] = _TMP
 os.environ["MEDIA_DIR"] = str(Path(_TMP) / "media")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/
 
+# Neutralize credentials/feature flags from backend/.env: config's
+# load_dotenv() won't override vars already set here, so blanking them
+# keeps the auth gate off and prevents tests from hitting real services.
+os.environ["MEDIA_BACKEND"] = "local"
+for var in ("APP_USER", "APP_PASSWORD", "APP_PASSWORD_HASH", "AUTH_SECRET",
+            "GDRIVE_CLIENT_ID", "GDRIVE_CLIENT_SECRET", "GDRIVE_REFRESH_TOKEN",
+            "GDRIVE_FOLDER_ID", "GDRIVE_PUBLIC_SERVE",
+            "APIFY_API_TOKEN", "OPENAI_API_KEY"):
+    os.environ[var] = ""
+
 import pytest
 from fastapi.testclient import TestClient
 
