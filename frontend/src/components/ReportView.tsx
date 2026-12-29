@@ -512,7 +512,7 @@ export default function ReportView({
                 <InfoTip text="Comparación directa con tus propios datos: reacciones medias de los posts que usan cada recurso (barra azul) frente a los que no (barra gris). Más fiable que las reglas genéricas de 'gurús'." />
               </h4>
               <p className="mb-2 text-[9px] text-gray-600">
-                <span className="text-accent">■</span> con el recurso · <span className="text-gray-600">■</span> sin él
+                <span className="text-accent2">■</span> con el recurso · <span className="text-gray-600">■</span> sin él
               </p>
               <ul className="space-y-3">
                 {feats.map((f) => {

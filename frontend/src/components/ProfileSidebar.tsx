@@ -138,7 +138,7 @@ export default function ProfileSidebar({
       {/* Brand */}
       <div className="border-b border-border px-4 py-4">
         <h1 className="font-display text-sm font-bold text-white inline-flex items-center gap-2">
-          <BarChart3 size={16} className="text-accent" aria-hidden /> LinkedIn Analyzer
+          <BarChart3 size={16} className="text-accent2" aria-hidden /> LinkedIn Analyzer
         </h1>
         <p className="mt-0.5 text-[10px] text-gray-500">Analiza posts públicos de LinkedIn</p>
       </div>
@@ -160,7 +160,7 @@ export default function ProfileSidebar({
           title="Filtros de cuentas"
           aria-expanded={filtersOpen}
           className={`grid h-7 w-7 place-items-center rounded-md border transition ${
-            filtersOpen || activeFilters ? 'border-accent text-accent' : 'border-border text-gray-500 hover:text-gray-300'
+            filtersOpen || activeFilters ? 'border-accent text-accent2' : 'border-border text-gray-500 hover:text-gray-300'
           }`}
         >
           <ListFilter size={13} aria-hidden />
@@ -198,8 +198,8 @@ export default function ProfileSidebar({
           aria-pressed={newActive}
           className={`mx-3 mt-3 flex items-center gap-2.5 rounded-lg border border-dashed p-2 text-left transition ${
             newActive
-              ? 'border-accent bg-accent/15 text-accent'
-              : 'border-accent/40 text-accent/80 hover:border-accent hover:bg-accent/10 hover:text-accent'
+              ? 'border-accent bg-accent/15 text-accent2'
+              : 'border-accent/40 text-accent2/80 hover:border-accent hover:bg-accent/10 hover:text-accent2'
           }`}
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent/15 ring-1 ring-accent/30">

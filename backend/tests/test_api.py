@@ -153,6 +153,45 @@ def test_media_route_404_unknown(client):
     assert client.get("/media/nope/nothing.jpg").status_code == 404
 
 
+def test_media_route_self_heals_missing_file(client, seed_post, monkeypatch):
+    """Ephemeral disk (Railway redeploy) wipes MEDIA_DIR but media_asset rows
+    survive on the volume — the route must re-fetch from remote_url."""
+    from app import downloader
+    from app.config import MEDIA_DIR
+
+    pid = seed_post(post_id="urn:li:activity:9600", ptype="image")
+    db.add_media_asset(pid, "image", "/media/heal-post/image.jpg",
+                       "https://cdn.example/heal.jpg", "/tmp/heal/image.jpg")
+
+    calls = []
+
+    def fake_download(url, dest):
+        calls.append(url)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b"\xff\xd8\xff healed")
+        return True
+
+    monkeypatch.setattr(downloader, "_download", fake_download)
+
+    r = client.get("/media/heal-post/image.jpg")
+    assert r.status_code == 200
+    assert r.content == b"\xff\xd8\xff healed"
+    assert calls == ["https://cdn.example/heal.jpg"]
+    assert (MEDIA_DIR / "heal-post" / "image.jpg").exists()
+
+
+def test_media_route_404_when_remote_url_dead(client, seed_post, monkeypatch):
+    """A missing file whose remote_url can't be fetched must 404, not hang."""
+    from app import downloader
+
+    pid = seed_post(post_id="urn:li:activity:9601", ptype="image")
+    db.add_media_asset(pid, "image", "/media/dead-post/image.jpg",
+                       "https://cdn.example/expired.jpg", "/tmp/dead/image.jpg")
+    monkeypatch.setattr(downloader, "_download", lambda url, dest: False)
+
+    assert client.get("/media/dead-post/image.jpg").status_code == 404
+
+
 def test_media_route_blocks_traversal(client):
     # '..' escapes MEDIA_DIR → must not leak sibling files
     assert client.get("/media/../analyzer.db").status_code in (404, 400)

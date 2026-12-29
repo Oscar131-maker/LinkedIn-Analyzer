@@ -237,7 +237,7 @@ export default function LogsView({
                           <button
                             onClick={() => pick({ kind: 'preset', id: p.id, label: p.label, ms: p.ms })}
                             className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-xs hover:bg-white/5 ${
-                              sel.kind === 'preset' && sel.id === p.id ? 'text-accent' : 'text-gray-300'
+                              sel.kind === 'preset' && sel.id === p.id ? 'text-accent2' : 'text-gray-300'
                             }`}
                           >
                             <span className="w-8 font-mono text-[10px] text-gray-500">{p.id}</span>
@@ -253,7 +253,7 @@ export default function LogsView({
                           <button
                             onClick={() => pick({ kind: 'calendar', id: c.id, label: c.label })}
                             className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-xs hover:bg-white/5 ${
-                              sel.kind === 'calendar' && sel.id === c.id ? 'text-accent' : 'text-gray-300'
+                              sel.kind === 'calendar' && sel.id === c.id ? 'text-accent2' : 'text-gray-300'
                             }`}
                           >
                             <CalendarDays size={11} className="text-gray-600" aria-hidden />

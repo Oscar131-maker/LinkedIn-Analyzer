@@ -62,11 +62,11 @@ export default function LoginGate({ children }: { children: React.ReactNode }) {
         className="w-full max-w-sm rounded-2xl border border-border bg-panel p-8 shadow-xl"
       >
         <div className="flex flex-col items-center gap-2 mb-7">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/15 text-accent ring-1 ring-accent/30">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/15 text-accent2 ring-1 ring-accent/30">
             <Lock size={20} aria-hidden />
           </span>
           <h1 className="text-lg font-semibold text-white inline-flex items-center gap-2">
-            <BarChart3 size={18} className="text-accent" aria-hidden /> LinkedIn Analyzer
+            <BarChart3 size={18} className="text-accent2" aria-hidden /> LinkedIn Analyzer
           </h1>
           <p className="text-xs text-gray-500">Inicia sesión para continuar</p>
         </div>

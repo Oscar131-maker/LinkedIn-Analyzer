@@ -649,9 +649,28 @@ def serve_media(path: str, request: Request):
         return FileResponse(local)
     # Drive backend: may need to fetch it back
     if MEDIA_BACKEND == "drive":
-        resp = media_store.serve_response(path, request.headers.get("range"))
+        try:
+            resp = media_store.serve_response(path, request.headers.get("range"))
+        except HTTPException:
+            resp = None
         if resp is not None:
             return resp
+    # Self-heal: the container disk is ephemeral, so redeploys wipe MEDIA_DIR
+    # while media_asset rows survive. Re-fetch from the recorded remote_url —
+    # LinkedIn CDN links expire, but recent assets recover transparently.
+    row = db.qone("SELECT remote_url FROM media_asset WHERE url=?",
+                  (f"/media/{path}",))
+    if row and row["remote_url"]:
+        if downloader._download(row["remote_url"], local):
+            media_store.commit(local)  # re-upload to Drive (drops local copy)
+            if local.is_file():
+                return FileResponse(local)
+            if MEDIA_BACKEND == "drive":
+                try:
+                    return media_store.serve_response(
+                        path, request.headers.get("range"))
+                except HTTPException:
+                    pass
     raise HTTPException(404, "media no encontrada")
 
 

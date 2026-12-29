@@ -96,7 +96,7 @@ export default function SavedView({
       <section className="rounded-2xl border border-border bg-panel p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display inline-flex items-center gap-2 text-sm font-semibold text-white">
-            <Bookmark size={15} className="text-accent" aria-hidden /> Posts guardados
+            <Bookmark size={15} className="text-accent2" aria-hidden /> Posts guardados
           </h2>
           <div className="flex items-center gap-2">
             <ExportMenu posts={posts} filtered={filtered} filters={filters} />

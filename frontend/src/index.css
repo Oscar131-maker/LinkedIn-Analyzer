@@ -53,7 +53,7 @@ button:has(> svg) {
 }
 button > svg, a > svg { flex: none; }
 
-input::placeholder, textarea::placeholder { color: #5f6679; }
+input::placeholder, textarea::placeholder { color: #848da1; }
 
 /* Visible keyboard focus everywhere; fields also glow */
 :focus-visible { outline: 2px solid #0a66c2; outline-offset: 2px; }
