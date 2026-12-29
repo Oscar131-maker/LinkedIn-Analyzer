@@ -83,19 +83,37 @@ def _iter_post_items(dataset_items):
             yield item
 
 
+def _field(obj, *names, default=None):
+    """Read a field from a dict or an SDK model object.
+
+    apify-client<2 returns plain dicts; >=2 returns pydantic models with
+    snake_case attributes (e.g. ``default_dataset_id`` vs ``defaultDatasetId``).
+    Try every name so both shapes work.
+    """
+    for n in names:
+        if isinstance(obj, dict):
+            if obj.get(n) is not None:
+                return obj[n]
+        else:
+            v = getattr(obj, n, None)
+            if v is not None:
+                return v
+    return default
+
+
 def _call_actor(run_input: dict, job_id: str | None = None,
                 actor_id: str = ACTOR_ID) -> tuple[dict, list]:
     """Start the actor, persist run/dataset ids for recovery, wait, fetch items."""
     client = _client()
     run = client.actor(actor_id).start(run_input=run_input)
-    run_id = run.get("id")
-    dataset_id = run.get("defaultDatasetId")
+    run_id = _field(run, "id")
+    dataset_id = _field(run, "defaultDatasetId", "default_dataset_id")
     if job_id:
         db.set_job_run(job_id, run_id, dataset_id)
     log("step", "apify", f"actor {actor_id} lanzado (run {run_id})", job_id)
 
     meta = client.run(run_id).wait_for_finish() or {}
-    status = meta.get("status")
+    status = _field(meta, "status")
     if status not in ("SUCCEEDED", None):
         raise RuntimeError(f"El actor terminó con estado {status}")
 
@@ -106,9 +124,10 @@ def _call_actor(run_input: dict, job_id: str | None = None,
 def _record_apify_cost(meta: dict, n_items: int, username: str | None,
                        operation: str, job_id: str | None,
                        service: str = ACTOR_ID) -> None:
-    usage = meta.get("usage") or {}
-    cu = usage.get("TOTAL_COMPUTE_UNITS") or usage.get("COMPUTE_UNITS")
-    usd = usage.get("TOTAL_COST_USD")
+    usage = _field(meta, "usage") or {}
+    cu = _field(usage, "TOTAL_COMPUTE_UNITS", "total_compute_units",
+                "COMPUTE_UNITS", "compute_units")
+    usd = _field(usage, "TOTAL_COST_USD", "total_cost_usd")
     try:
         db.record_cost(
             "apify", service, operation,
@@ -118,7 +137,7 @@ def _record_apify_cost(meta: dict, n_items: int, username: str | None,
             cost_usd=float(usd) if usd is not None else (
                 float(cu) * APIFY_CU_PRICE_USD if cu is not None else None),
             estimated=usd is None,
-            run_id=meta.get("id"), job_id=job_id,
+            run_id=_field(meta, "id"), job_id=job_id,
         )
     except Exception:  # noqa: BLE001 — cost logging must never break a scrape
         pass

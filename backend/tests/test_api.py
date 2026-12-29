@@ -402,6 +402,53 @@ def test_call_actor_persists_run_ids_before_waiting(client, monkeypatch):
     assert post["display_url"] == "https://media.example/img.jpg"
 
 
+def test_call_actor_handles_sdk_run_objects(client, monkeypatch):
+    """apify-client>=2 returns Run model objects (snake_case attrs) instead of
+    dicts — 'Run' object has no attribute 'get' broke every scrape on Railway."""
+    from types import SimpleNamespace
+    from app import apify_service
+
+    class _Run:
+        def wait_for_finish(self):
+            return SimpleNamespace(id="run-B", status="SUCCEEDED",
+                                   usage={"total_compute_units": 0.1})
+
+    class _Actor:
+        def start(self, run_input=None):
+            return SimpleNamespace(id="run-B", default_dataset_id="ds-B",
+                                   status="RUNNING")
+
+    class _Dataset:
+        def iterate_items(self):
+            return iter([_li_post("urn:li:activity:9210")])
+
+    class _Client:
+        def __init__(self, token):
+            pass
+
+        def actor(self, actor_id):
+            return _Actor()
+
+        def run(self, run_id):
+            return _Run()
+
+        def dataset(self, ds_id):
+            return _Dataset()
+
+    monkeypatch.setattr(apify_service, "ApifyClient", _Client)
+    monkeypatch.setattr(apify_service, "APIFY_API_TOKEN", "tok")
+
+    db.create_job("j-actor2", "scrape", "acct1", "2026-01-01T00:00:00Z")
+    saved = apify_service.scrape_profile_posts(
+        "https://www.linkedin.com/in/acct1/", "auto", job_id="j-actor2")
+
+    assert saved == ["urn:li:activity:9210"]
+    row = db.qone("SELECT run_id, dataset_id FROM job WHERE id=?",
+                  ("j-actor2",))
+    assert row["run_id"] == "run-B"
+    assert row["dataset_id"] == "ds-B"
+
+
 def test_upsert_maps_linkedin_reaction_breakdown(seed_post):
     item = _li_post("urn:li:activity:9300", "mi post #data #ai")
     pid = db.upsert_post(item, "acct1", "2026-01-01T00:00:00Z")
