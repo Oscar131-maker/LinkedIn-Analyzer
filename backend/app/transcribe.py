@@ -106,5 +106,6 @@ def transcribe_file(path: str, language: str | None = None, *,
     if duration is None and segments:
         duration = segments[-1]["end"]
     _record_cost(float(duration) if duration else None, post_id, job_id)
-    return {"text": result.text, "language": detected,
+    text = data.get("text") or getattr(result, "text", "")
+    return {"text": text, "language": detected,
             "engine": TRANSCRIBE_MODEL, "segments": segments}

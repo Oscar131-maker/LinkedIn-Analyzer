@@ -276,6 +276,7 @@ def serve_response(rel: str, range_header: str | None = None):
                      params={"alt": "media"}, stream=True, timeout=60)
     if r.status_code not in (200, 206):
         log("warn", "media", f"{rel}: Drive GET HTTP {r.status_code}")
+        r.close()
         raise HTTPException(404)
     out_headers = {
         k: v for k, v in r.headers.items()

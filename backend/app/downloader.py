@@ -95,7 +95,9 @@ def download_post_media(post: dict, job_id: str | None = None) -> int:
         if not url:
             return False
         dest = pdir / name
-        ok = dest.exists() or _download(url, dest)
+        # media_store.exists covers Drive: the local staging copy is deleted
+        # after upload, so a plain .exists() would re-download every run
+        ok = media_store.exists(dest) or _download(url, dest)
         if ok:
             _register(post, kind, dest, url)
             done += 1
@@ -103,10 +105,13 @@ def download_post_media(post: dict, job_id: str | None = None) -> int:
 
     if ptype == "video":
         vpath = pdir / "video.mp4"
-        if vpath.exists() or _download(post.get("video_url") or "", vpath):
+        if media_store.exists(vpath) or _download(post.get("video_url") or "", vpath):
             _register(post, "video", vpath, post.get("video_url"))
             done += 1
-            dur = post.get("video_duration") or _ffprobe_duration(vpath)
+            # ffprobe needs real bytes — pull the file back from Drive if staged
+            local_v = media_store.ensure_local(vpath)
+            dur = post.get("video_duration") or (
+                _ffprobe_duration(Path(local_v)) if local_v else None)
             if dur:
                 db.set_post_duration(pid, dur)
         # video thumbnail doubles as the card cover
@@ -119,7 +124,7 @@ def download_post_media(post: dict, job_id: str | None = None) -> int:
         for i, url in enumerate(images, 1):
             name = f"slide_{i}.jpg"
             dest = pdir / name
-            if dest.exists() or _download(url, dest):
+            if media_store.exists(dest) or _download(url, dest):
                 done += 1
                 slides.append({"n": i, "image_url": _serve_url(pid, name),
                                "local_path": str(dest)})
@@ -151,8 +156,10 @@ def download_post_media(post: dict, job_id: str | None = None) -> int:
 def extract_audio(post: dict, job_id: str | None = None) -> Path:
     """ffmpeg video.mp4 → audio.mp3; registers the 'audio' asset."""
     vpath = post_dir(post["id"]) / "video.mp4"
-    if not vpath.exists():
+    local_v = media_store.ensure_local(vpath)
+    if not local_v:
         raise RuntimeError("El video aún no está descargado")
+    vpath = Path(local_v)
     apath = post_dir(post["id"]) / "audio.mp3"
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(vpath), "-vn", "-acodec", "libmp3lame",
@@ -166,8 +173,9 @@ def extract_audio(post: dict, job_id: str | None = None) -> Path:
 
 def audio_or_extract(post: dict, job_id: str | None = None) -> Path:
     apath = post_dir(post["id"]) / "audio.mp3"
-    if apath.exists():
-        return apath
+    local = media_store.ensure_local(apath)
+    if local:
+        return Path(local)
     return extract_audio(post, job_id)
 
 
@@ -175,8 +183,10 @@ def detect_clips(post: dict, on_progress=None,
                  job_id: str | None = None) -> int:
     """Scene-cut detection with ffmpeg's scdet; one thumbnail per clip."""
     vpath = post_dir(post["id"]) / "video.mp4"
-    if not vpath.exists():
+    local_v = media_store.ensure_local(vpath)
+    if not local_v:
         raise RuntimeError("Descarga el video primero")
+    vpath = Path(local_v)
 
     dur = post.get("video_duration") or _ffprobe_duration(vpath) or 0
 

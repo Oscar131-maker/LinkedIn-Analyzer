@@ -157,8 +157,13 @@ def login(body: LoginBody, request: Request):
         raise HTTPException(401, "Credenciales incorrectas")
     auth.reset_login_failures(ip)
     resp = JSONResponse({"ok": True})
+    # Secure only over TLS: Railway terminates SSL at the proxy and sends
+    # X-Forwarded-Proto; plain-http dev/tests must still get the cookie
+    secure = (request.url.scheme == "https"
+              or request.headers.get("x-forwarded-proto") == "https")
     resp.set_cookie(auth.COOKIE_NAME, auth.issue_token(),
-                    max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax")
+                    max_age=60 * 60 * 24 * 30, httponly=True, samesite="lax",
+                    secure=secure)
     return resp
 
 
@@ -427,7 +432,7 @@ def transcribe(post_id: str, language: str | None = None):
         raise HTTPException(400, "Solo los posts de video tienen audio")
 
     def work(job_id: str) -> str:
-        if not (downloader.post_dir(post_id) / "video.mp4").exists():
+        if not media_store.exists(downloader.post_dir(post_id) / "video.mp4"):
             downloader.download_post_media(row, job_id)
         audio = downloader.audio_or_extract(row, job_id)
         res = transcribe_file(str(audio), language, post_id=post_id,
@@ -485,9 +490,11 @@ def ocr(post_id: str):
         n = 0
         for i, s in enumerate(slides, 1):
             path = s.get("local_path")
-            if path and Path(path).exists():
+            # slides may live only in Drive — pull them back before OCR
+            local = media_store.ensure_local(path) if path else None
+            if local:
                 try:
-                    db.update_slide_ocr(s["id"], ocr_image(path))
+                    db.update_slide_ocr(s["id"], ocr_image(local))
                     n += 1
                 except Exception as e:  # noqa: BLE001
                     db.update_slide_ocr(s["id"], "", "error")
@@ -634,7 +641,9 @@ def clear_logs():
 def serve_media(path: str, request: Request):
     base = MEDIA_DIR.resolve()
     local = (base / path).resolve()
-    if not str(local).startswith(str(base)):
+    # is_relative_to, not str.startswith — a sibling dir like 'media_evil'
+    # would pass a plain prefix check
+    if local != base and not local.is_relative_to(base):
         raise HTTPException(400, "ruta inválida")
     if local.exists() and local.is_file():
         return FileResponse(local)

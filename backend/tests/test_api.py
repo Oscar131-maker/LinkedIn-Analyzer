@@ -444,3 +444,56 @@ def test_landing_and_privacy_pages_public(client):
     assert "/privacy" in r.text
     r = client.get("/privacy")
     assert r.status_code == 200
+
+
+# ---------- upsert must not cascade-delete children ----------
+
+def test_upsert_rescrape_keeps_children(client, seed_post):
+    """INSERT OR REPLACE is DELETE+INSERT — with FK CASCADE it used to wipe
+    media assets, notes, categories and transcripts on every re-scrape.
+    The ON CONFLICT DO UPDATE rewrite must preserve them."""
+    pid = "urn:li:activity:9400"
+    db.upsert_post(_li_post(pid), "acct1", "2026-01-01T00:00:00Z")
+
+    # attach every kind of child row
+    db.add_media_asset(pid, "image", "/media/x/image.jpg",
+                       "https://media.example/img.jpg", "/tmp/x/image.jpg")
+    db.add_note(pid, "general", "nota importante")
+    cat = client.post("/api/categories", json={"name": "Keep"}).json()
+    client.put(f"/api/posts/{pid}/categories", json={"category_ids": [cat["id"]]})
+    db.save_transcript(pid, "whisper-1", "es", "hola mundo",
+                       [{"start": 0, "end": 1.5, "text": "hola"}], 1.5)
+    db.replace_clips(pid, [{"n": 1, "start_s": 0, "end_s": 3,
+                            "thumb_url": "/media/x/clip_1.jpg",
+                            "thumb_path": "/tmp/x/clip_1.jpg"}])
+    db.set_post_duration(pid, 42.0)
+
+    # re-scrape the same post with fresher stats
+    item = _li_post(pid, "texto actualizado")
+    item["stats"]["total_reactions"] = 99
+    db.upsert_post(item, "acct1", "2026-01-02T00:00:00Z")
+
+    p = db.get_post(pid)
+    assert p["likes_count"] == 99              # row was updated in place
+    assert p["caption"] == "texto actualizado"
+    assert p["video_duration"] == 42.0         # ffprobe'd duration preserved
+    assert db.asset_map(pid)["image"]["url"] == "/media/x/image.jpg"
+    assert [n["text"] for n in db.list_notes(pid)] == ["nota importante"]
+    assert [c["name"] for c in db.post_categories(pid)] == ["Keep"]
+    assert db.get_transcript(pid)["text"] == "hola mundo"
+    assert len(db.list_clips(pid)) == 1
+
+
+def test_posts_missing_media_returns_rows(seed_post):
+    """Regression: the helper used to fall through without `return`."""
+    with_media = seed_post(post_id="urn:li:activity:9500", ptype="image")
+    db.execute("UPDATE post SET display_url=? WHERE id=?",
+               ("https://media.example/i.jpg", with_media))
+    missing = db.posts_missing_media("acct1")
+    assert isinstance(missing, list)
+    assert any(r["id"] == with_media for r in missing)
+
+    # once a media_asset exists the post drops out of the list
+    db.add_media_asset(with_media, "image", "/media/x/i.jpg", None, "/tmp/i")
+    assert all(r["id"] != with_media
+               for r in db.posts_missing_media("acct1"))

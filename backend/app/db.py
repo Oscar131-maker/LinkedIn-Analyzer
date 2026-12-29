@@ -416,17 +416,42 @@ def upsert_post(item: dict, username: str, scraped_at: str,
             int(stats.get(k) or 0) for k in
             ("like", "love", "celebrate", "insight", "curious",
              "funny", "support"))
+    # ON CONFLICT DO UPDATE (not INSERT OR REPLACE): REPLACE is DELETE+INSERT,
+    # and the DELETE cascades through FKs — wiping media_asset, post_note,
+    # post_category, transcript, comment, slide and clip rows on every
+    # re-scrape of an already-stored post.
     execute(
-        """INSERT OR REPLACE INTO post
+        """INSERT INTO post
            (id, short_code, type, product_type, profile_username, caption,
             hashtags_json, mentions_json, url, timestamp, likes_count,
             comments_count, reposts_count, video_duration, is_pinned,
             display_url, video_url, reactions_json, article_json,
             document_json, reshared_json, raw_json, source, scraped_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,
-                   COALESCE((SELECT video_duration FROM post WHERE id=?), ?),
-                   COALESCE((SELECT is_pinned FROM post WHERE id=?), 0),
-                   ?,?,?,?,?,?,?,?,?)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(id) DO UPDATE SET
+             short_code=excluded.short_code,
+             type=excluded.type,
+             product_type=excluded.product_type,
+             profile_username=excluded.profile_username,
+             caption=excluded.caption,
+             hashtags_json=excluded.hashtags_json,
+             mentions_json=excluded.mentions_json,
+             url=excluded.url,
+             timestamp=excluded.timestamp,
+             likes_count=excluded.likes_count,
+             comments_count=excluded.comments_count,
+             reposts_count=excluded.reposts_count,
+             display_url=excluded.display_url,
+             video_url=excluded.video_url,
+             reactions_json=excluded.reactions_json,
+             article_json=excluded.article_json,
+             document_json=excluded.document_json,
+             reshared_json=excluded.reshared_json,
+             raw_json=excluded.raw_json,
+             source=excluded.source,
+             scraped_at=excluded.scraped_at,
+             video_duration=COALESCE(post.video_duration,
+                                     excluded.video_duration)""",
         (
             pid, short, _media_kind(item), item.get("post_type"), username,
             text or None,
@@ -435,7 +460,7 @@ def upsert_post(item: dict, username: str, scraped_at: str,
             item.get("url"), post_ts(item),
             total_reactions, stats.get("comments"),
             stats.get("reposts"),
-            pid, item.get("video_duration_hint"), pid,
+            item.get("video_duration_hint"),
             _media_image(item), _media_video(item),
             json.dumps(stats) if stats else None,
             json.dumps(item["article"]) if item.get("article") else None,
@@ -756,6 +781,7 @@ def list_costs(frm: str | None = None, to: str | None = None,
     if provider:
         sql += " AND c.provider=?"
         params.append(provider)
+    return q(sql, params)
     if scope == "accounts":
         sql += " AND c.post_id IS NULL"
     elif scope == "posts":
@@ -781,3 +807,4 @@ def posts_missing_media(username: str | None = None) -> list[dict]:
     if username:
         sql += " AND p.profile_username=?"
         params = (username,)
+    return q(sql, params)
